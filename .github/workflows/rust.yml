@@ -1,0 +1,54 @@
+name: FactorsBT Rust CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: 📥 Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 🔧 Set up Rust toolchain
+        uses: actions-rs/toolchain@v1
+        with:
+          toolchain: stable
+          override: true
+
+      - name: 📦 Cache Cargo registry
+        uses: actions-rs/cache@v1
+        with:
+          key: cargo-registry-${{ runner.os }}-${{ hashFiles('rust/Cargo.lock') }}
+          path: ~/.cargo/registry
+
+      - name: 📦 Cache Cargo git
+        uses: actions-rs/cache@v1
+        with:
+          key: cargo-git-${{ runner.os }}-${{ hashFiles('rust/Cargo.lock') }}
+          path: ~/.cargo/git
+
+      - name: 🛠️ Format check
+        run: cargo fmt --manifest-path rust/Cargo.toml --all --check
+
+      - name: 🧪 Run workspace tests (offline)
+        run: cargo test --locked --offline --manifest-path rust/Cargo.toml --workspace
+
+      - name: 🔍 Run clippy (strict warnings)
+        run: cargo clippy --locked --offline --manifest-path rust/Cargo.toml --workspace --all-targets -- -D warnings
+
+      - name: 📊 Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust-test-results
+          path: rust/target/
+          retention-days: 30

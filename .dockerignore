@@ -1,0 +1,13 @@
+# Docker ignore for FactorsBT
+target/
+Cargo.lock
+**/target/
+**/target/**
+/tmp/factorsbt-*
+*.swap
+*.ldb
+.vscode/
+*.log
+.env
+.env.local
+.dockerinit
