@@ -39,11 +39,11 @@ jobs:
       - name: 🛠️ Format check
         run: cargo fmt --manifest-path rust/Cargo.toml --all --check
 
-      - name: 🧪 Run workspace tests (offline)
-        run: cargo test --locked --offline --manifest-path rust/Cargo.toml --workspace
+      - name: 🧪 Run workspace tests
+        run: cargo test --locked --manifest-path rust/Cargo.toml --workspace
 
       - name: 🔍 Run clippy (strict warnings)
-        run: cargo clippy --locked --offline --manifest-path rust/Cargo.toml --workspace --all-targets -- -D warnings
+        run: cargo clippy --locked --manifest-path rust/Cargo.toml --workspace --all-targets -- -D warnings
 
       - name: 📊 Upload test results
         if: always()
