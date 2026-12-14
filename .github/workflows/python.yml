@@ -40,4 +40,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: python-test-results
+          path: python-sdk/src
           retention-days: 30
